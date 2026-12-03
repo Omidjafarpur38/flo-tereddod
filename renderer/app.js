@@ -775,6 +775,9 @@
   // ---------- server ----------
   function viewServer() {
     const server = state.config.server || {};
+    const links = (typeof window !== 'undefined' && window.flo && window.flo.links) || {};
+    const serverUrl = links.server || server.baseUrl || '';
+    const downloadUrl = links.download || '';
     const deviceOptions = state.config.devices
       .map((item) => `<option value="${item.id}">${esc(item.name)} — ${esc(item.ip)}</option>`)
       .join('');
@@ -796,21 +799,18 @@
       </div>
 
       <div class="card" style="margin-bottom:14px">
-        <div class="card-head"><div><h2>تنظیمات سرور</h2><p>داده به سرور فلو تردد ارسال می‌شود.</p></div></div>
+        <div class="card-head"><div><h2>تنظیمات سرور</h2><p>داده به سامانه‌ی حضور و غیاب فلو پوشاک ارسال می‌شود.</p></div></div>
         <div class="card-pad">
           <form id="server-form">
             <div class="field">
-              <label for="s-url">آدرس پایهٔ سرور</label>
-              <input id="s-url" name="baseUrl" class="input ltr" dir="ltr" placeholder="https://poshakerp.top" value="${esc(server.baseUrl || '')}" />
+              <label for="s-url">آدرس سرور</label>
+              <input id="s-url" class="input ltr" dir="ltr" value="${esc(serverUrl)}" readonly aria-readonly="true" tabindex="-1" />
+              <span class="hint">این آدرس ثابت است و قابل تغییر نیست.</span>
             </div>
             <div class="field">
               <label for="s-token">توکن دسترسی</label>
               <input id="s-token" name="token" type="password" class="input ltr" dir="ltr" placeholder="توکن API" value="${esc(server.token || '')}" autocomplete="off" />
-            </div>
-            <div class="field">
-              <label for="s-path">مسیر ارسال داده</label>
-              <input id="s-path" name="pushPath" class="input ltr" dir="ltr" value="${esc(server.pushPath || '/api/attendance/device-sync')}" />
-              <span class="hint">در صورت تفاوت قرارداد سرور، مسیر را تغییر دهید.</span>
+              <span class="hint">توکن را از «حضور و غیاب ← دستگاه‌ها ← توکن API» در سامانه بسازید.</span>
             </div>
             <label class="check">
               <input type="checkbox" name="autoPush" ${server.autoPush ? 'checked' : ''} />
@@ -836,9 +836,23 @@
                 </div>`
               : '<p class="muted">ابتدا دستگاه اضافه کنید.</p>'
           }
-          <div class="notice" style="margin-top:14px">${icon('info')}<span>سرور باید مسیر ارسال را بپذیرد. اگر پاسخ خطا گرفتید، مسیر و توکن را با مستندات سرور تطبیق دهید.</span></div>
+          <div class="notice" style="margin-top:14px">${icon('info')}<span>اگر پاسخ خطا گرفتید، توکن دسترسی را از سامانه بررسی کنید.</span></div>
         </div>
-      </div>`;
+      </div>
+
+      ${
+        downloadUrl
+          ? `<div class="card">
+        <div class="card-head"><div><h2>دانلود نصب‌کننده</h2><p>برای نصب فلو تردد روی رایانه‌های دیگر فروشگاه، همین نسخه را نصب کنید.</p></div></div>
+        <div class="card-pad">
+          <div class="row" style="flex-wrap:wrap; align-items:center; gap:12px">
+            <a class="btn btn-primary" href="${esc(downloadUrl)}" target="_blank" rel="noopener">${icon('download')} دانلود نسخهٔ ویندوز</a>
+            <span class="muted text-sm" dir="ltr">${esc(downloadUrl)}</span>
+          </div>
+        </div>
+      </div>`
+          : ''
+      }`;
 
     return { actions, body };
   }
@@ -1315,9 +1329,7 @@
           if (!form) return;
           const data = new FormData(form);
           const server = {
-            baseUrl: String(data.get('baseUrl') || ''),
             token: String(data.get('token') || ''),
-            pushPath: String(data.get('pushPath') || ''),
           };
           toast('در حال تست اتصال…');
           try {
@@ -1394,9 +1406,7 @@
       if (form.id === 'server-form') {
         const data = new FormData(form);
         const server = {
-          baseUrl: String(data.get('baseUrl') || '').trim(),
           token: String(data.get('token') || '').trim(),
-          pushPath: String(data.get('pushPath') || '').trim(),
           autoPush: data.get('autoPush') === 'on',
         };
         state.config = await call(window.flo.saveConfig({ server }));

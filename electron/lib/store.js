@@ -3,10 +3,11 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { SERVER } = require('./app-config');
 
 const DEFAULTS = {
   devices: [],
-  server: { baseUrl: '', token: '', pushPath: '/api/attendance/device-sync', autoPush: true },
+  server: { baseUrl: SERVER.baseUrl, token: '', pushPath: SERVER.pushPath, autoPush: true },
   sync: { autoEnabled: true, intervalMinutes: 10 },
   updates: { autoCheck: true },
   ui: { lastDeviceId: null },
@@ -55,7 +56,13 @@ function normalizeConfig(raw) {
     : [];
   return {
     devices,
-    server: { ...DEFAULTS.server, ...(input.server || {}) },
+    // آدرس سرور و مسیر ارسال ثابت‌اند؛ مقدار ذخیره‌شده‌ی قدیمی (اگر بود) بازنویسی می‌شود.
+    server: {
+      ...DEFAULTS.server,
+      ...(input.server || {}),
+      baseUrl: SERVER.baseUrl,
+      pushPath: SERVER.pushPath,
+    },
     sync: {
       ...DEFAULTS.sync,
       ...(input.sync || {}),

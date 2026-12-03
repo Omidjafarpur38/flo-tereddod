@@ -89,7 +89,7 @@ npm run dist -- --publish always
 
 ## قرارداد سرور
 
-تنظیمات در صفحهٔ «اتصال به سرور» ذخیره می‌شود: آدرس پایه، توکن Bearer و مسیر ارسال (پیش‌فرض `/api/attendance/device-sync`).
+آدرس سرور (`https://poshakerp.top`) و مسیر ارسال (`/api/attendance/device-sync`) در `electron/lib/app-config.js` **ثابت** شده‌اند و در صفحهٔ «اتصال به سرور» قابل تغییر نیستند؛ فقط توکن Bearer وارد می‌شود. لینک پایدار دانلود نصب‌کننده هم از همان فایل (`DOWNLOAD_URL`) در همان صفحه نمایش داده می‌شود.
 
 درخواست ارسال:
 
@@ -108,9 +108,9 @@ Content-Type: application/json
 }
 ```
 
-تست اتصال: `GET {baseUrl}/api/attendance/devices` با همان توکن.
+تست اتصال: `GET {baseUrl}/api/attendance/device-ping` با همان توکن.
 
-اگر API سرور شما شکل دیگری دارد، فقط `electron/server-client.js` را تطبیق دهید؛ بقیهٔ برنامه تغییری نمی‌خواهد.
+برای تغییر آدرس/مسیر، فقط `electron/lib/app-config.js` را ویرایش و نسخه‌ی تازه بسازید.
 
 ## پروتکل دستگاه
 

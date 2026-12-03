@@ -2,6 +2,7 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 const { formatJalali } = require('./lib/jalali');
+const { SERVER, DOWNLOAD_URL } = require('./lib/app-config');
 
 const on = (channel) => (callback) => {
   const listener = (_event, payload) => callback(payload);
@@ -37,6 +38,7 @@ contextBridge.exposeInMainWorld('flo', {
   installUpdate: () => ipcRenderer.invoke('update:install'),
   openDataFolder: () => ipcRenderer.invoke('app:data-folder'),
   formatJalali: (input, withTime = true) => formatJalali(input, withTime),
+  links: Object.freeze({ server: SERVER.baseUrl, download: DOWNLOAD_URL }),
   onLivePunch: on('live:punch'),
   onLiveStatus: on('live:status'),
   onSyncProgress: on('sync:progress'),
