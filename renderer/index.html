@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>فلو تردد — مدیریت حضور و غیاب</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">
+            <img src="../assets/logo.png" alt="لوگوی فلو تردد" width="42" height="42" />
+          </div>
+          <div class="brand-text">
+            <strong>فلو تردد</strong>
+            <span>مدیریت حضور و غیاب</span>
+          </div>
+        </div>
+
+        <nav class="nav" id="nav" aria-label="منوی اصلی">
+          <button class="nav-item" data-page="devices">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="7" rx="2"/><path d="M8 6.5h.01M8 17.5h.01"/></svg>
+            <span>دستگاه‌ها</span>
+          </button>
+          <button class="nav-item" data-page="people">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.2 2.5-5.3 5.5-5.3s5.5 2.1 5.5 5.3"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16.5 14.9c2.4.3 4 2.2 4 4.6"/></svg>
+            <span>پرسنل</span>
+          </button>
+          <button class="nav-item" data-page="tools">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5l-9.4 9.4a2.2 2.2 0 0 1-3.1 0l-2-2a2.2 2.2 0 0 1 0-3.1Z"/><path d="M14.7 6.3 17 4a4 4 0 0 1 3 3l-2.3 2.3"/></svg>
+            <span>ابزارهای دستگاه</span>
+          </button>
+          <button class="nav-item" data-page="server">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="6" rx="2"/><rect x="3.5" y="14" width="17" height="6" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h3M11 17h3"/></svg>
+            <span>اتصال به سرور</span>
+          </button>
+          <button class="nav-item" data-page="sync">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14-4.5L4 9"/><path d="M4 5v4h4"/><path d="M4 13a8 8 0 0 0 14 4.5L20 15"/><path d="M20 19v-4h-4"/></svg>
+            <span>همگام‌سازی</span>
+          </button>
+          <button class="nav-item" data-page="activity">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h14v17H5z"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg>
+            <span>گزارش فعالیت‌ها</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="update-card" id="update-card">
+            <div class="update-head">
+              <span class="update-dot" id="update-dot"></span>
+              <strong id="update-title">بروزرسانی</strong>
+            </div>
+            <p id="update-text">نسخهٔ نصب‌شده را بررسی کنید.</p>
+            <button class="btn btn-sm btn-ghost w-full" data-action="check-update" id="update-button">بررسی بروزرسانی</button>
+          </div>
+          <div class="sidebar-meta">
+            <span>نسخهٔ <span id="app-version">—</span></span>
+            <button class="link-btn" data-action="open-data">پوشهٔ داده</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="topbar-title">
+            <h1 id="page-title">دستگاه‌ها</h1>
+            <p id="page-subtitle">مدیریت دستگاه‌های حضور و غیاب</p>
+          </div>
+          <div class="topbar-actions" id="topbar-actions"></div>
+        </header>
+        <div class="content" id="content"></div>
+      </main>
+    </div>
+
+    <div id="modal-root"></div>
+    <div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
