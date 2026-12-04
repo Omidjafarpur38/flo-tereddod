@@ -34,8 +34,15 @@
 
   const icon = (name) => ICONS[name] || '';
 
-  const PAGES = {
-    devices: { title: 'دستگاه‌ها', subtitle: 'مدیریت دستگاه‌های حضور و غیاب' },
+  const PRIVILEGE_LABELS = {
+    0: 'کاربر عادی',
+    1: 'مدیر ثبت‌نام',
+    2: 'مدیر',
+    3: 'مدیر ارشد',
+    4: 'کاربر مهمان',
+  };
+
+  const PAGES = {    devices: { title: 'دستگاه‌ها', subtitle: 'مدیریت دستگاه‌های حضور و غیاب' },
     people: { title: 'پرسنل', subtitle: 'پرسنل ثبت‌شده روی دستگاه و رکوردهای حضور' },
     tools: { title: 'ابزارهای دستگاه', subtitle: 'عملیات مستقیم روی دستگاه انتخاب‌شده' },
     server: { title: 'اتصال به سرور', subtitle: 'ارسال داده‌ها به سرور فلو تردد' },
@@ -61,6 +68,8 @@
     selectedUser: null,
     punches: [],
     punchesLoading: false,
+    punchFilter: 'all',
+    importPreview: null,
     toolsDeviceId: null,
     toolInfo: null,
     toolBusy: '',
@@ -69,6 +78,7 @@
     sync: { running: false, done: 0, total: 0 },
     update: { state: 'idle' },
     busy: '',
+    net: { online: true },
   };
 
   // ---------- utilities ----------
@@ -155,6 +165,7 @@
     $('#topbar-actions').innerHTML = view.actions || '';
     $('#content').innerHTML = view.body;
     renderUpdateCard();
+    renderNet();
 
     if (focusId) {
       const element = document.getElementById(focusId);
@@ -167,8 +178,19 @@
     }
   }
 
-  function renderUpdateCard() {
-    const title = $('#update-title');
+  function renderNet() {
+    const pill = $('#net-pill');
+    const text = $('#net-text');
+    if (!pill || !text) return;
+    pill.classList.toggle('online', Boolean(state.net.online));
+    pill.classList.toggle('offline', !state.net.online);
+    text.textContent = state.net.online ? 'اینترنت متصل است' : 'اینترنت قطع است';
+    pill.title = state.net.online
+      ? 'ارتباط اینترنت برقرار است.'
+      : 'برای همگام‌سازی و ارسال به سرور به اینترنت نیاز است.';
+  }
+
+  function renderUpdateCard() {    const title = $('#update-title');
     const text = $('#update-text');
     const dot = $('#update-dot');
     const button = $('#update-button');
@@ -200,8 +222,23 @@
         button.textContent = 'نصب و راه‌اندازی مجدد';
         button.dataset.action = 'install-update';
         break;
+      case 'available-manual':
+        dot.classList.add('warn');
+        title.textContent = 'نسخهٔ جدید';
+        text.textContent = `نسخهٔ ${update.version || ''} روی سرور آماده است. دانلود و نصب کنید.`;
+        button.style.display = '';
+        button.textContent = 'دانلود نسخهٔ جدید';
+        button.dataset.action = 'download-update';
+        break;
       case 'current':
         text.textContent = 'برنامه به‌روز است.';
+        break;
+      case 'offline':
+        dot.classList.add('warn');
+        text.textContent = 'برای بررسی بروزرسانی، اتصال اینترنت برقرار نیست.';
+        button.style.display = '';
+        button.textContent = 'تلاش دوباره';
+        button.dataset.action = 'check-update';
         break;
       case 'dev':
         dot.classList.add('warn');
@@ -262,7 +299,7 @@
           <td><span class="badge plain">${device.udp ? 'UDP' : 'TCP'}</span> <span class="muted text-sm">${device.encoding === 'utf8' ? 'UTF-8' : device.encoding === 'cp1256' ? 'CP1256' : 'ASCII'}</span></td>
           <td>${summary.userCount ? fa(summary.userCount) : '—'}</td>
           <td>${summary.punchCount ? fa(summary.punchCount) : '—'}</td>
-          <td>${statusBadge(device.id)}${toolsActive ? ' <span class="badge warn">لاگ زنده</span>' : ''}</td>
+          <td>${statusBadge(device.id)}${toolsActive ? ' <span class="badge warn">ورود و خروج لحظه‌ای</span>' : ''}</td>
           <td class="muted text-sm" title="${summary.updatedAt ? esc(jalali(summary.updatedAt)) : ''}">${since(summary.updatedAt)}</td>
           <td>
             <div class="actions">
@@ -299,7 +336,17 @@
           <div class="stat-value" style="font-size:19px">${fa(online)} آنلاین</div>
           <div class="stat-sub">آخرین همگام‌سازی: ${since(lastSync)}</div>
         </div>
+        <div class="stat card">
+          <div class="stat-label">اینترنت</div>
+          <div class="stat-value" style="font-size:19px">${state.net.online ? 'متصل' : 'قطع'}</div>
+          <div class="stat-sub">${state.net.online ? 'ارسال به سرور ممکن است' : 'همگام‌سازی با سرور انجام نمی‌شود'}</div>
+        </div>
       </div>
+      ${
+        state.config.sync?.paused
+          ? `<div class="notice warn" style="margin-bottom:14px">${icon('alert')}<span>همگام‌سازی خودکار متوقف است. برای ادامه، از صفحهٔ «همگام‌سازی» یا آیکون کنار ساعت، همگام‌سازی را دوباره فعال کنید.</span></div>`
+          : ''
+      }
 
       <div class="card">
         <div class="card-head">
@@ -343,7 +390,7 @@
       port: 4370,
       commKey: '',
       udp: false,
-      encoding: 'utf8',
+      encoding: 'cp1256',
       active: true,
       note: '',
     };
@@ -379,8 +426,8 @@
             <div class="field">
               <label for="d-enc">کدگذاری نام</label>
               <select id="d-enc" name="encoding" class="select">
-                <option value="utf8" ${data.encoding === 'utf8' ? 'selected' : ''}>UTF-8 (فارسی)</option>
-                <option value="cp1256" ${data.encoding === 'cp1256' ? 'selected' : ''}>Windows-1256</option>
+                <option value="cp1256" ${data.encoding !== 'utf8' && data.encoding !== 'ascii' ? 'selected' : ''}>Windows-1256 (فارسی)</option>
+                <option value="utf8" ${data.encoding === 'utf8' ? 'selected' : ''}>UTF-8</option>
                 <option value="ascii" ${data.encoding === 'ascii' ? 'selected' : ''}>ASCII</option>
               </select>
             </div>
@@ -419,7 +466,7 @@
       port: Number(data.get('port') || 4370),
       commKey: String(data.get('commKey') || ''),
       udp: data.get('udp') === 'on',
-      encoding: String(data.get('encoding') || 'utf8'),
+      encoding: String(data.get('encoding') || 'cp1256'),
       active: data.get('active') === 'on',
       note: String(data.get('note') || ''),
     };
@@ -464,6 +511,7 @@
           <td>
             <div class="actions">
               <button class="btn btn-xs" data-action="open-user" data-id="${esc(user.userId)}">پروفایل و رکوردها</button>
+              <button class="btn btn-xs btn-ghost" data-action="edit-person" data-id="${esc(user.userId)}">${icon('edit')} ویرایش نام</button>
               <button class="btn btn-xs btn-ghost" data-action="transfer-user" data-id="${esc(user.userId)}">انتقال</button>
             </div>
           </td>
@@ -471,7 +519,12 @@
       )
       .join('');
 
-    const actions = `<button class="btn btn-primary" data-action="refresh-people">${icon('refresh')} دریافت از دستگاه</button>`;
+    const actions = `
+      <button class="btn" data-action="excel-template">${icon('download')} فایل نمونهٔ اکسل</button>
+      <button class="btn" data-action="import-excel">${icon('upload')} ورود از اکسل</button>
+      <button class="btn" data-action="server-receive">${icon('server')} دریافت از سرور</button>
+      <button class="btn" data-action="add-person">${icon('plus')} افزودن پرسنل</button>
+      <button class="btn btn-primary" data-action="refresh-people">${icon('refresh')} دریافت از دستگاه</button>`;
 
     const body = `
       <div class="card" style="margin-bottom:14px">
@@ -556,6 +609,7 @@
     if (!user) return;
     state.selectedUser = user;
     state.punches = [];
+    state.punchFilter = 'all';
     state.punchesLoading = true;
     openDrawer(user, device);
     try {
@@ -570,13 +624,23 @@
   }
 
   function openDrawer(user, device) {
-    const rows = state.punches
+    const allPunches = state.punches || [];
+    const punches =
+      state.punchFilter === 'unsynced' ? allPunches.filter((punch) => !punch.synced) : allPunches;
+    const rows = punches
       .slice(0, 200)
       .map(
         (punch) => `
         <div class="punch-item">
           <span class="punch-date">${esc(punch.jalali)}</span>
-          <span class="punch-time">${esc(punch.time)}</span>
+          <span class="row" style="gap:8px">
+            ${
+              punch.synced
+                ? `<span class="badge success" title="به سرور ارسال شده">${icon('check')} همگام‌شده</span>`
+                : '<span class="badge plain">ارسال‌نشده</span>'
+            }
+            <span class="punch-time">${esc(punch.time)}</span>
+          </span>
         </div>`,
       )
       .join('');
@@ -609,13 +673,18 @@
           </div>
 
           <div class="row" style="gap:8px">
+            <button class="btn btn-sm" data-action="edit-person" data-id="${esc(user.userId)}">${icon('edit')} ویرایش نام</button>
             <button class="btn btn-sm" data-action="transfer-user" data-id="${esc(user.userId)}">${icon('send')} انتقال به دستگاه دیگر</button>
             <button class="btn btn-sm btn-ghost" data-action="refresh-people">${icon('refresh')} به‌روزرسانی</button>
           </div>
 
           <div class="section-title">
             <span>رکوردهای حضور</span>
-            <small>${state.punchesLoading ? 'در حال خواندن…' : `${fa(state.punches.length)} رکورد`}</small>
+            <small>${state.punchesLoading ? 'در حال خواندن…' : `${fa(allPunches.length)} رکورد`}</small>
+          </div>
+          <div class="segmented" role="group" aria-label="فیلتر رکوردها" style="margin-bottom:10px; align-self:flex-start">
+            <button data-action="punch-filter" data-filter="all" class="${state.punchFilter === 'all' ? 'active' : ''}">همه</button>
+            <button data-action="punch-filter" data-filter="unsynced" class="${state.punchFilter === 'unsynced' ? 'active' : ''}">ارسال‌نشده‌ها</button>
           </div>
           ${
             state.punchesLoading
@@ -672,6 +741,138 @@
         </div>
       </form>
     `);
+  }
+
+  function openPersonModal(user) {
+    const device = peopleDevice();
+    if (!device) return;
+    const data = user || { userId: '', name: '', card: 0, privilege: 0, password: '' };
+    openModal(`
+      <form id="person-form" data-user="${esc(user ? data.userId : '')}">
+        <div class="modal-head">
+          <div>
+            <h2>${user ? 'ویرایش پرسنل' : 'افزودن پرسنل'}</h2>
+            <p>${esc(device.name)} — اطلاعات روی دستگاه نوشته می‌شود.</p>
+          </div>
+          <button type="button" class="icon-btn" data-action="close-modal" aria-label="بستن">${icon('x')}</button>
+        </div>
+        <div class="modal-body">
+          <div class="grid-2">
+            <div class="field">
+              <label for="p-userid">شمارهٔ پرسنلی</label>
+              <input id="p-userid" name="userId" class="input ltr" dir="ltr" maxlength="9" required value="${esc(data.userId)}" ${user ? 'readonly' : ''} />
+            </div>
+            <div class="field">
+              <label for="p-name">نام و نام خانوادگی</label>
+              <input id="p-name" name="name" class="input" maxlength="40" required value="${esc(data.name)}" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="p-card">شمارهٔ کارت</label>
+              <input id="p-card" name="card" class="input ltr" dir="ltr" inputmode="numeric" placeholder="اختیاری" value="${data.card ? esc(data.card) : ''}" />
+            </div>
+            <div class="field">
+              <label for="p-privilege">سطح دسترسی</label>
+              <select id="p-privilege" name="privilege" class="select">
+                ${[0, 1, 2, 3, 4]
+                  .map((value) => `<option value="${value}" ${Number(data.privilege) === value ? 'selected' : ''}>${esc(PRIVILEGE_LABELS[value])}</option>`)
+                  .join('')}
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="p-password">رمز دستگاه</label>
+            <input id="p-password" name="password" class="input ltr" dir="ltr" maxlength="8" placeholder="اختیاری" value="${esc(data.password || '')}" />
+          </div>
+          <div class="notice">${icon('info')}<span>نام فارسی با کدگذاری انتخاب‌شدهٔ دستگاه نوشته می‌شود. اگر نام روی دستگاه درست نبود، در تنظیمات دستگاه «کدگذاری نام» را به Windows-1256 تغییر دهید.</span></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-action="close-modal">انصراف</button>
+          <button type="submit" class="btn btn-primary">${icon('check')} ذخیره روی دستگاه</button>
+        </div>
+      </form>
+    `);
+    setTimeout(() => $('#p-name')?.focus(), 30);
+  }
+
+  async function importFromExcel() {
+    try {
+      const picked = await call(window.flo.pickExcel());
+      if (picked.canceled) return;
+      openImportPreview(`اکسل «${picked.filePath.split(/[\\/]/).pop()}»`, picked.users, picked.skipped);
+    } catch (error) {
+      toast(error.message, 'error');
+    }
+  }
+
+  async function receiveFromServer() {
+    try {
+      if (!state.config.server?.token) {
+        toast('ابتدا در صفحهٔ «اتصال به سرور» توکن دسترسی را وارد کنید.', 'warn');
+        return;
+      }
+      toast('در حال دریافت پرسنل از سرور…');
+      const result = await call(window.flo.serverUsers());
+      openImportPreview('سامانهٔ فلو پوشاک', result.users, []);
+    } catch (error) {
+      toast(error.message, 'error');
+    }
+  }
+
+  function openImportPreview(sourceLabel, users, skipped) {
+    const device = peopleDevice();
+    if (!device) return;
+    state.importPreview = users;
+    const list = users
+      .slice(0, 30)
+      .map(
+        (user) =>
+          `<tr><td class="mono">${esc(user.userId)}</td><td>${esc(user.name)}</td><td class="mono">${user.card ? esc(user.card) : '—'}</td><td>${esc(PRIVILEGE_LABELS[Number(user.privilege)] || 'کاربر عادی')}</td></tr>`,
+      )
+      .join('');
+    const skippedRows = (skipped || [])
+      .slice(0, 8)
+      .map((item) => `<li>ردیف ${fa(item.row)}: ${esc(item.reason)}</li>`)
+      .join('');
+    openModal(
+      `
+      <div class="modal-head">
+        <div>
+          <h2>پیش‌نمایش ورود پرسنل</h2>
+          <p>${esc(sourceLabel)} — ${fa(users.length)} پرسنل برای «${esc(device.name)}»</p>
+        </div>
+        <button type="button" class="icon-btn" data-action="close-modal" aria-label="بستن">${icon('x')}</button>
+      </div>
+      <div class="modal-body">
+        <div class="table-wrap" style="max-height:330px; overflow:auto">
+          <table class="table">
+            <thead><tr><th>شمارهٔ پرسنلی</th><th>نام</th><th>کارت</th><th>سطح دسترسی</th></tr></thead>
+            <tbody>${list}</tbody>
+          </table>
+        </div>
+        ${users.length > 30 ? `<p class="muted text-sm" style="margin-top:8px">و ${fa(users.length - 30)} نفر دیگر…</p>` : ''}
+        ${skippedRows ? `<div class="notice warn" style="margin-top:12px">${icon('alert')}<span><strong>ردیف‌های نادیده‌گرفته‌شده:</strong><ul style="margin:6px 18px 0">${skippedRows}</ul></span></div>` : ''}
+        <div class="notice" style="margin-top:12px">${icon('info')}<span>پرسنل با همین شمارهٔ پرسنلی روی دستگاه ساخته یا به‌روزرسانی می‌شوند. اثر انگشت منتقل نمی‌شود.</span></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-action="close-modal">انصراف</button>
+        <button type="button" class="btn btn-primary" data-action="import-confirm">${icon('upload')} نوشتن روی دستگاه</button>
+      </div>
+      `,
+      { wide: true },
+    );
+  }
+
+  function personFromForm(form) {
+    const data = new FormData(form);
+    return {
+      userId: String(data.get('userId') || '').trim(),
+      name: String(data.get('name') || '').trim(),
+      card: Number(String(data.get('card') || '').replace(/\D/g, '')) || 0,
+      privilege: Number(data.get('privilege') || 0) || 0,
+      password: String(data.get('password') || ''),
+    };
   }
 
   // ---------- tools ----------
@@ -739,7 +940,7 @@
             ${tool('volume', 'tool-voice', 'تست صدا', 'صدای راهنمای دستگاه را آزمایش می‌کند')}
             ${tool('database', 'tool-backup', 'پشتیبان‌گیری', 'پرسنل و رکوردها در فایل JSON')}
             ${tool('upload', 'tool-restore', 'بازیابی پرسنل', 'نوشتن پرسنل از فایل پشتیبان')}
-            ${tool('radio', 'tool-live', live ? 'توقف لاگ زنده' : 'لاگ زنده', 'نمایش رکوردها در لحظهٔ ثبت')}
+            ${tool('radio', 'tool-live', live ? 'توقف نمایش لحظه‌ای' : 'ورود و خروج لحظه‌ای تردد', 'نمایش رکوردها در لحظهٔ ثبت')}
             ${tool('power', 'tool-reboot', 'راه‌اندازی مجدد', 'دستگاه را ریست می‌کند', true)}
             ${tool('eraser', 'tool-clear-log', 'پاک کردن لاگ حضور', 'همهٔ رکوردهای دستگاه حذف می‌شود', true)}
           </div>
@@ -750,7 +951,7 @@
         live
           ? `<div class="card">
               <div class="card-head">
-                <div><h2>لاگ زنده</h2><p>رکوردهای جدید ${esc(device.name)}</p></div>
+                <div><h2>ورود و خروج لحظه‌ای تردد</h2><p>رکوردهای جدید ${esc(device.name)}</p></div>
                 <button class="btn btn-sm btn-danger" data-action="tool-live-stop">${icon('x')} توقف</button>
               </div>
               <div class="live-table">
@@ -876,9 +1077,16 @@
 
     const percent = state.sync.total ? Math.round((state.sync.done / state.sync.total) * 100) : 0;
 
-    const actions = `<button class="btn btn-primary" data-action="sync-all" ${state.sync.running ? 'disabled' : ''}>${icon('refresh')} ${state.sync.running ? 'در حال همگام‌سازی…' : 'همگام‌سازی همه'}</button>`;
+    const actions = `
+      <button class="btn" data-action="toggle-sync-pause">${icon(sync.paused ? 'refresh' : 'power')} ${sync.paused ? 'ادامهٔ همگام‌سازی' : 'توقف همگام‌سازی'}</button>
+      <button class="btn btn-primary" data-action="sync-all" ${state.sync.running ? 'disabled' : ''}>${icon('refresh')} ${state.sync.running ? 'در حال همگام‌سازی…' : 'همگام‌سازی همه'}</button>`;
 
     const body = `
+      ${
+        state.net.online
+          ? ''
+          : `<div class="notice warn" style="margin-bottom:14px">${icon('alert')}<span>اینترنت قطع است؛ همگام‌سازی دستگاه انجام می‌شود ولی ارسال به سرور تا وصل‌شدن اینترنت ناموفق خواهد بود.</span></div>`
+      }
       <div class="card" style="margin-bottom:14px">
         <div class="card-head"><div><h2>همگام‌سازی خودکار</h2><p>داده‌های دستگاه‌ها به‌صورت دوره‌ای روی این رایانه ذخیره می‌شوند.</p></div></div>
         <div class="card-pad">
@@ -905,6 +1113,29 @@
             </div>
             <div class="progress"><i id="sync-bar" style="width:${state.sync.running ? percent : 0}%"></i></div>
           </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-head"><div><h2>حالت هوشمند و صدا</h2><p>ارسال لحظه‌ای تردد و کنترل صدای دستگاه.</p></div></div>
+        <div class="card-pad" style="display:grid; gap:14px">
+          <label class="check" style="padding:0">
+            <input type="checkbox" id="smart-send" ${sync.smartSend ? 'checked' : ''} />
+            <span>ارسال هوشمند تردد<small>هر تردد همان لحظه به سرور ارسال می‌شود و منتظر همگام‌سازی نمی‌ماند.</small></span>
+          </label>
+          <label class="check" style="padding:0">
+            <input type="checkbox" id="mute-device" ${sync.muteDevice ? 'checked' : ''} />
+            <span>بی‌صدا کردن دستگاه<small>صدای راهنمای دستگاه هنگام ارسال دستور از این رایانه قطع می‌شود.</small></span>
+          </label>
+          <label class="check" style="padding:0">
+            <input type="checkbox" id="auto-launch" ${state.config.ui?.autoLaunch !== false ? 'checked' : ''} />
+            <span>اجرا با بالا آمدن ویندوز<small>برنامه در پس‌زمینه (کنار ساعت) بالا می‌آید و همگام‌سازی را شروع می‌کند.</small></span>
+          </label>
+          <label class="check" style="padding:0">
+            <input type="checkbox" id="close-to-tray" ${state.config.ui?.closeToTray !== false ? 'checked' : ''} />
+            <span>ماندن در پس‌زمینه با بستن پنجره<small>با ضربدر، برنامه بسته نمی‌شود و کنار ساعت می‌ماند.</small></span>
+          </label>
+          <div class="notice">${icon('info')}<span>برای توقف یا اجرای دوبارهٔ همگام‌سازی، روی آیکون فلو تردد کنار ساعت کلیک راست کنید.</span></div>
         </div>
       </div>
 
@@ -1279,6 +1510,67 @@
         case 'open-user':
           await openUser(id);
           break;
+        case 'add-person':
+          openPersonModal(null);
+          break;
+        case 'edit-person': {
+          const user = (state.peopleUsers || []).find((item) => item.userId === id) || state.selectedUser;
+          if (!user) return;
+          openPersonModal(user);
+          break;
+        }
+        case 'import-excel':
+          await importFromExcel();
+          break;
+        case 'server-receive':
+          await receiveFromServer();
+          break;
+        case 'excel-template': {
+          const result = await call(window.flo.saveExcelTemplate());
+          if (!result.canceled) toast(`فایل نمونه ذخیره شد: ${result.filePath}`);
+          break;
+        }
+        case 'import-confirm': {
+          const device = peopleDevice();
+          const users = state.importPreview || [];
+          if (!device || !users.length) return;
+          closeModal();
+          toast(`در حال نوشتن ${fa(users.length)} پرسنل روی ${device.name}…`, 'warn');
+          try {
+            const result = await call(window.flo.writeUsers(device.id, users));
+            const byId = new Map((state.peopleUsers || []).map((item) => [item.userId, item]));
+            for (const user of users) {
+              const current = byId.get(user.userId) || { uid: '', privilegeLabel: PRIVILEGE_LABELS[user.privilege] };
+              byId.set(user.userId, {
+                ...current,
+                ...user,
+                privilegeLabel: PRIVILEGE_LABELS[user.privilege] || current.privilegeLabel,
+              });
+            }
+            state.peopleUsers = [...byId.values()].sort((a, b) => String(a.userId).localeCompare(String(b.userId), 'fa'));
+            if (result.summaries) state.summaries = result.summaries;
+            toast(
+              `${fa(result.written.length)} پرسنل روی دستگاه نوشته شد${result.failed.length ? `، ${fa(result.failed.length)} خطا` : ''}.`,
+              result.failed.length ? 'warn' : 'success',
+            );
+            render();
+          } catch (error) {
+            toast(error.message, 'error');
+          }
+          state.importPreview = null;
+          break;
+        }
+        case 'punch-filter':
+          state.punchFilter = actionElement.dataset.filter === 'unsynced' ? 'unsynced' : 'all';
+          if (state.selectedUser && peopleDevice()) openDrawer(state.selectedUser, peopleDevice());
+          break;
+        case 'toggle-sync-pause': {
+          const result = await call(window.flo.setSyncPaused(!state.config.sync?.paused));
+          state.config = result;
+          toast(state.config.sync.paused ? 'همگام‌سازی متوقف شد.' : 'همگام‌سازی دوباره فعال شد.', state.config.sync.paused ? 'warn' : 'success');
+          render();
+          break;
+        }
         case 'transfer-user':
           openTransferModal(id);
           break;
@@ -1379,6 +1671,9 @@
         case 'install-update':
           await window.flo.installUpdate().catch((error) => toast(error.message, 'error'));
           break;
+        case 'download-update':
+          await window.flo.downloadUpdate().catch((error) => toast(error.message, 'error'));
+          break;
         case 'open-data':
           await window.flo.openDataFolder();
           break;
@@ -1411,6 +1706,30 @@
         };
         state.config = await call(window.flo.saveConfig({ server }));
         toast('تنظیمات سرور ذخیره شد.');
+        render();
+      }
+
+      if (form.id === 'person-form') {
+        const device = peopleDevice();
+        if (!device) throw new Error('دستگاهی انتخاب نشده است.');
+        const person = personFromForm(form);
+        if (!person.userId || !person.name) throw new Error('شمارهٔ پرسنلی و نام اجباری است.');
+        const result = await call(window.flo.writeUsers(device.id, [person]));
+        if (result.failed?.length) throw new Error(result.failed[0].error || 'نوشتن پرسنل روی دستگاه ناموفق بود.');
+        const editing = form.dataset.user;
+        const users = [...(state.peopleUsers || [])];
+        const index = users.findIndex((item) => item.userId === person.userId);
+        const merged = {
+          ...(index >= 0 ? users[index] : { uid: '' }),
+          ...person,
+          privilegeLabel: PRIVILEGE_LABELS[person.privilege] || 'کاربر عادی',
+        };
+        if (index >= 0) users[index] = merged;
+        else users.push(merged);
+        state.peopleUsers = users;
+        if (result.summaries) state.summaries = result.summaries;
+        closeModal();
+        toast(editing ? 'نام پرسنل روی دستگاه به‌روزرسانی شد.' : 'پرسنل روی دستگاه ثبت شد.');
         render();
       }
 
@@ -1448,6 +1767,33 @@
 
   document.addEventListener('change', async (event) => {
     const target = event.target;
+    if (target.id === 'smart-send' || target.id === 'mute-device') {
+      const key = target.id === 'smart-send' ? 'smartSend' : 'muteDevice';
+      try {
+        state.config = await call(window.flo.setSyncOption(key, target.checked));
+        toast(
+          key === 'smartSend'
+            ? `ارسال هوشمند ${target.checked ? 'فعال' : 'غیرفعال'} شد.`
+            : `صدای دستگاه ${target.checked ? 'قطع' : 'وصل'} شد.`,
+          'success',
+        );
+        render();
+      } catch (error) {
+        toast(error.message, 'error');
+      }
+      return;
+    }
+    if (target.id === 'auto-launch' || target.id === 'close-to-tray') {
+      const key = target.id === 'auto-launch' ? 'autoLaunch' : 'closeToTray';
+      try {
+        state.config = await call(window.flo.saveConfig({ ui: { [key]: target.checked } }));
+        toast('تنظیمات پس‌زمینه ذخیره شد.');
+        render();
+      } catch (error) {
+        toast(error.message, 'error');
+      }
+      return;
+    }
     if (target.id === 'people-device') {
       state.peopleDeviceId = target.value;
       state.peopleUsers = null;
@@ -1545,6 +1891,24 @@
     renderUpdateCard();
   });
 
+  window.flo.onNetStatus((status) => {
+    state.net = { online: status.online !== false };
+    renderNet();
+    if (state.page === 'devices' || state.page === 'sync') render();
+  });
+
+  window.flo.onSyncPaused((status) => {
+    state.config = { ...state.config, sync: { ...state.config.sync, paused: Boolean(status.paused) } };
+    if (state.page === 'sync' || state.page === 'devices') render();
+  });
+
+  window.flo.onSyncSmart((status) => {
+    if (status.state === 'error') {
+      toast(`اتصال ارسال هوشمند برقرار نشد: ${status.error || 'خطا'}`, 'warn');
+    }
+    if (status.ok === false) toast(`ارسال لحظه‌ای تردد ناموفق بود: ${status.error || 'خطا'}`, 'error');
+  });
+
   // ---------- boot ----------
   (async function boot() {
     try {
@@ -1554,6 +1918,7 @@
       state.config = data.config;
       state.summaries = data.summaries;
       state.log = data.log;
+      state.net = { online: data.network?.online !== false };
       state.peopleDeviceId = data.config.ui?.lastDeviceId || data.config.devices[0]?.id || null;
       state.toolsDeviceId = data.config.devices[0]?.id || null;
       state.ready = true;

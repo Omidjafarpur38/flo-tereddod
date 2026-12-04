@@ -1,6 +1,6 @@
 {
   "name": "flo-tereddod",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "فلو تردد — مدیریت دستگاه‌های حضور و غیاب ZKTeco",
   "main": "electron/main.js",
@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "electron-updater": "^6.8.11",
+    "exceljs": "4.4.0",
     "iconv-lite": "^0.7.0"
   },
   "devDependencies": {
@@ -38,9 +39,8 @@
     ],
     "publish": [
       {
-        "provider": "github",
-        "owner": "Omidjafarpur38",
-        "repo": "flo-tereddod"
+        "provider": "generic",
+        "url": "https://poshakerp.top/downloads/"
       }
     ],
     "win": {

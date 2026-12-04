@@ -95,7 +95,7 @@ function encodePackedTime(date) {
   return buf;
 }
 
-function readCString(buf, encoding = 'utf8') {
+function readCString(buf, encoding = 'cp1256') {
   let end = buf.indexOf(0);
   if (end === -1) end = buf.length;
   const slice = buf.subarray(0, end);

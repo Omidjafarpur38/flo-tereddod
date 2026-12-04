@@ -22,8 +22,20 @@ function friendlyError(err) {
   return err;
 }
 
-function encodeFixed(text, length, encoding) {
-  // win1256 حرف «ی» فارسی را ندارد؛ فقط همین یک حرف به معادل عربی نگاشت می‌شود («ک» در win1256 هست)
+// امتیاز خوانایی نام فارسی؛ کاراکتر جایگزین و «؟» امتیاز منفی دارند.
+function persianScore(text) {
+  let score = 0;
+  for (const character of String(text || '')) {
+    const code = character.codePointAt(0);
+    if (code === 0xfffd || character === '?') score -= 3;
+    else if (code >= 0x0600 && code <= 0x06ff) score += 1;
+    else if (code < 0x80) score += 0;
+    else score -= 0.2;
+  }
+  return score;
+}
+
+function encodeFixed(text, length, encoding) {  // win1256 حرف «ی» فارسی را ندارد؛ به معادل عربی نگاشت می‌شود.
   const normalized =
     encoding === 'cp1256' ? String(text || '').replace(/ی/g, 'ي') : String(text || '');
   const encodeChar =
@@ -48,7 +60,8 @@ class ZKClient {
     this.host = this.device.ip;
     this.port = Number(this.device.port) || 4370;
     this.udp = Boolean(this.device.udp);
-    this.encoding = this.device.encoding || 'utf8';
+    // دستگاه‌های فارسی‌ساز نام را با Windows-1256 می‌خوانند؛ پیش‌فرض «utf8» نام فارسی را خراب نشان می‌داد.
+    this.encoding = this.device.encoding || 'cp1256';
     this.timeout = Number(options.timeout || this.device.timeout) || 8000;
     this.commKey = String(this.device.commKey || '').trim();
 
@@ -273,6 +286,22 @@ class ZKClient {
     return (index >= 0 ? text.slice(index + 1) : text).trim();
   }
 
+  // قطع/وصل صدای راهنمای دستگاه (بعضی دستگاه‌ها نام گزینه را با ~ می‌شناسند)
+  async setVoice(enabled) {
+    for (const key of ['Voice', '~Voice']) {
+      try {
+        await this._cmd(
+          COMMANDS.CMD_OPTIONS_WRQ,
+          Buffer.from(`${key}=${enabled ? 1 : 0}\0`, 'ascii'),
+        );
+        return true;
+      } catch {
+        /* گزینهٔ بعدی امتحان می‌شود */
+      }
+    }
+    return false;
+  }
+
   async getVersion() {
     const reply = await this._cmd(COMMANDS.CMD_GET_VERSION, '');
     return proto.readCString(reply.data || Buffer.alloc(0), 'ascii');
@@ -294,6 +323,19 @@ class ZKClient {
       return data;
     });
     const { records } = proto.splitRecords(buffer, 72);
+    // کدگذاری نام را از خود دستگاه تشخیص بده تا نام فارسی هنگام نوشتن هم درست بماند.
+    const sample = records
+      .slice(0, 80)
+      .map((record) => record.subarray(11, 35))
+      .filter((field) => field.some((byte) => byte !== 0));
+    if (sample.length) {
+      const score = (encoding) =>
+        sample.reduce((sum, field) => sum + persianScore(proto.readCString(field, encoding)), 0);
+      const utf8Score = score('utf8');
+      const cp1256Score = score('cp1256');
+      if (utf8Score > cp1256Score + 3) this.encoding = 'utf8';
+      else if (cp1256Score > utf8Score + 3) this.encoding = 'cp1256';
+    }
     return records.map((record) => {
       const user = proto.decodeUser(record, this.encoding);
       return { ...user, name: user.name.trim(), userId: user.userId.trim() };

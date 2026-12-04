@@ -330,6 +330,44 @@ p {
   gap: 8px;
 }
 
+.net-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-inline-start: auto;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.net-pill .net-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #b8b3c9;
+  box-shadow: 0 0 0 3px rgba(184, 179, 201, 0.18);
+}
+
+.net-pill.online .net-dot {
+  background: #2f9e6e;
+  box-shadow: 0 0 0 3px rgba(47, 158, 110, 0.16);
+}
+
+.net-pill.offline {
+  color: #a4443f;
+  border-color: rgba(190, 74, 68, 0.35);
+  background: rgba(190, 74, 68, 0.07);
+}
+
+.net-pill.offline .net-dot {
+  background: #be4a44;
+  box-shadow: 0 0 0 3px rgba(190, 74, 68, 0.16);
+}
+
 .content {
   flex: 1;
   overflow-y: auto;

@@ -46,7 +46,16 @@ class ServerClient {
       }
       return payload;
     } catch (error) {
-      if (error.name === 'AbortError') throw new Error('سرور در زمان مقرر پاسخ نداد.');
+      if (error.name === 'AbortError') {
+        throw new Error('سرور در زمان مقرر پاسخ نداد. اتصال اینترنت و سرور را بررسی کنید.');
+      }
+      const code = error?.cause?.code || error?.code || '';
+      if (/^(ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENETUNREACH|EHOSTUNREACH)$/.test(code)) {
+        throw new Error('اتصال به اینترنت برقرار نیست یا سرور فلو پوشاک در دسترس نیست.');
+      }
+      if (error instanceof TypeError) {
+        throw new Error('اتصال به اینترنت برقرار نیست یا سرور فلو پوشاک در دسترس نیست.');
+      }
       throw error;
     } finally {
       clearTimeout(timer);
@@ -78,6 +87,26 @@ class ServerClient {
     return {
       accepted: payload?.accepted ?? payload?.data?.accepted ?? null,
       message: payload?.message || 'داده‌ها به سرور ارسال شد.',
+    };
+  }
+
+  // فهرست پرسنل ثبت‌شده در سامانهٔ فلو پوشاک برای نوشتن روی دستگاه
+  async listUsers() {
+    const payload = await this.request(SERVER.usersPath);
+    const users = payload?.users ?? payload?.data?.users;
+    if (!Array.isArray(users)) {
+      throw new Error('پاسخ سرور فهرست پرسنل معتبر نبود.');
+    }
+    return {
+      users: users
+        .map((user) => ({
+          userId: String(user.userId ?? user.employeeNo ?? user.code ?? '').trim(),
+          name: String(user.name ?? user.fullName ?? '').trim(),
+          card: Number(user.card ?? 0) || 0,
+          privilege: Number(user.privilege ?? 0) || 0,
+          password: String(user.password ?? ''),
+        }))
+        .filter((user) => user.userId), 
     };
   }
 }

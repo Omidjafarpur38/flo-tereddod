@@ -3,6 +3,13 @@
 const { ZKClient } = require('./client');
 const { PRIVILEGES } = require('./constants');
 const { formatJalali } = require('../lib/jalali');
+const proto = require('./protocol');
+
+let deviceOptions = { muteDevice: false };
+
+function setDeviceOptions(options = {}) {
+  deviceOptions = { ...deviceOptions, ...options };
+}
 
 function privilegeLabel(value) {
   return PRIVILEGES[value] || `سطح ${value}`;
@@ -28,6 +35,9 @@ async function withDevice(device, fn, options = {}) {
   const client = new ZKClient(device, options);
   await client.connect();
   try {
+    if (options.mute ?? deviceOptions.muteDevice) {
+      await client.setVoice(false).catch(() => {});
+    }
     return await fn(client);
   } finally {
     await client.close().catch(() => {});
@@ -87,13 +97,24 @@ async function pullDevice(device, { users = true, punches = true, onProgress } =
     const punchList = punches
       ? await client.getAttendances((done, total) => onProgress?.({ stage: 'punches', done, total }))
       : null;
-    return { info, users: userList, punches: punchList };
+    return { info, users: userList, punches: punchList, encoding: client.encoding };
   });
   return { ...result, elapsedMs: Date.now() - startedAt };
 }
 
 async function syncDevice(store, device, options = {}) {
   const result = await pullDevice(device, options);
+  if (result.encoding && result.encoding !== device.encoding) {
+    store.upsertDevice({ ...device, encoding: result.encoding });
+    store.addLog({
+      level: 'info',
+      deviceId: device.id,
+      deviceName: deviceLabel(device),
+      action: 'کدگذاری نام',
+      message: `کدگذاری نام دستگاه به‌صورت خودکار «${result.encoding === 'cp1256' ? 'Windows-1256' : 'UTF-8'}» تشخیص داده شد.`,
+    });
+    device = { ...device, encoding: result.encoding };
+  }
   const current = store.getDeviceData(device.id);
   const patch = {
     info: {
@@ -267,8 +288,9 @@ async function startLiveLog(device, onEvent) {
   const client = new ZKClient(device, { timeout: 60000 });
   try {
     await client.connect();
+    if (deviceOptions.muteDevice) await client.setVoice(false).catch(() => {});
     await client.startLiveLog((event) => {
-      onEvent({ ...event, jalali: formatJalali(event.date, false) });
+      onEvent({ ...event, ...proto.formatPunch(event), jalali: formatJalali(event.date, false) });
     });
     return client;
   } catch (error) {
@@ -290,4 +312,5 @@ module.exports = {
   writeUsers,
   startLiveLog,
   mapUser,
+  setDeviceOptions,
 };

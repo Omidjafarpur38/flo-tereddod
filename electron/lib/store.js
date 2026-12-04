@@ -8,9 +8,15 @@ const { SERVER } = require('./app-config');
 const DEFAULTS = {
   devices: [],
   server: { baseUrl: SERVER.baseUrl, token: '', pushPath: SERVER.pushPath, autoPush: true },
-  sync: { autoEnabled: true, intervalMinutes: 10 },
+  sync: {
+    autoEnabled: true,
+    intervalMinutes: 10,
+    paused: false,
+    smartSend: false,
+    muteDevice: false,
+  },
   updates: { autoCheck: true },
-  ui: { lastDeviceId: null },
+  ui: { lastDeviceId: null, autoLaunch: true, closeToTray: true },
 };
 
 const MAX_LOG = 3000;
@@ -41,7 +47,7 @@ function normalizeDevice(input, existing) {
     port: Number(device.port) > 0 ? Number(device.port) : 4370,
     commKey: String(device.commKey || '').trim(),
     udp: Boolean(device.udp),
-    encoding: ['utf8', 'cp1256', 'ascii'].includes(device.encoding) ? device.encoding : 'utf8',
+    encoding: ['utf8', 'cp1256', 'ascii'].includes(device.encoding) ? device.encoding : 'cp1256',
     active: device.active !== false,
     note: String(device.note || ''),
     createdAt: device.createdAt || now,
@@ -68,9 +74,17 @@ function normalizeConfig(raw) {
       ...(input.sync || {}),
       intervalMinutes: Math.min(720, Math.max(1, Number(input.sync?.intervalMinutes) || 10)),
       autoEnabled: input.sync?.autoEnabled !== false,
+      paused: Boolean(input.sync?.paused),
+      smartSend: Boolean(input.sync?.smartSend),
+      muteDevice: Boolean(input.sync?.muteDevice),
     },
     updates: { ...DEFAULTS.updates, ...(input.updates || {}) },
-    ui: { ...DEFAULTS.ui, ...(input.ui || {}) },
+    ui: {
+      ...DEFAULTS.ui,
+      ...(input.ui || {}),
+      autoLaunch: input.ui?.autoLaunch !== false,
+      closeToTray: input.ui?.closeToTray !== false,
+    },
   };
 }
 
@@ -150,6 +164,27 @@ class Store {
     }
     writeJson(this.cacheFile(id), next);
     return next;
+  }
+
+  // ثبت یک تردد تازه (حالت هوشمند) بدون نیاز به همگام‌سازی کامل
+  addPunch(id, punch) {
+    const current = this.getDeviceData(id);
+    const punches = [punch, ...(current.punches || [])];
+    return this.saveDeviceData(id, { punches });
+  }
+
+  // علامت‌گذاری رکوردهایی که به سرور رسیده‌اند
+  markPunchesSynced(id, keys) {
+    const wanted = new Set(keys || []);
+    if (!wanted.size) return this.getDeviceData(id);
+    const current = this.getDeviceData(id);
+    const at = new Date().toISOString();
+    const punches = (current.punches || []).map((punch) =>
+      wanted.has(`${punch.userId}|${punch.iso}`)
+        ? { ...punch, synced: true, syncedAt: at }
+        : punch,
+    );
+    return this.saveDeviceData(id, { punches, updatedAt: current.updatedAt });
   }
 
   listDeviceSummaries() {

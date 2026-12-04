@@ -24,6 +24,11 @@ function generatePunches(count) {
   }));
 }
 
+test('a device without a saved encoding defaults to Windows-1256 for Persian names', () => {
+  const client = new ZKClient({ ip: '127.0.0.1' });
+  assert.equal(client.encoding, 'cp1256');
+});
+
 test('client talks to a ZK device over TCP and reads a large user table', async () => {
   const mock = await startMockDevice({ users: generateUsers(1000), punches: generatePunches(500) });
   const client = new ZKClient({ ip: '127.0.0.1', port: mock.port, encoding: 'utf8' }, { timeout: 4000 });

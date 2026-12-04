@@ -6,9 +6,19 @@ const SERVER = Object.freeze({
   baseUrl: 'https://poshakerp.top',
   pingPath: '/api/attendance/device-ping',
   pushPath: '/api/attendance/device-sync',
+  usersPath: '/api/attendance/device-users',
 });
 
-// لینک پایدار دانلود نصب‌کننده (روی سرور خودمان؛ همیشه آخرین نسخه).
-const DOWNLOAD_URL = 'https://poshakerp.top/downloads/FloTereddod-Setup.exe';
+// نام فایل دانلود شامل نسخه است تا کاربر نسخهٔ درست را تشخیص دهد.
+const APP_VERSION = (() => {
+  try {
+    return require('../../package.json').version;
+  } catch {
+    return '';
+  }
+})();
+const DOWNLOAD_URL = APP_VERSION
+  ? `https://poshakerp.top/downloads/FloTereddod-Setup-${APP_VERSION}.exe`
+  : 'https://poshakerp.top/downloads/FloTereddod-Setup.exe';
 
-module.exports = { SERVER, DOWNLOAD_URL };
+module.exports = { SERVER, DOWNLOAD_URL, APP_VERSION };
