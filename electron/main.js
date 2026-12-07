@@ -49,6 +49,9 @@ let updateFallbackRunning = false;
 let quitting = false;
 let networkOnline = true;
 let smartTimer = null;
+let statusTimer = null;
+let statusPromise = null;
+const deviceStatuses = new Map();
 const smartWatchers = new Map();
 
 function send(channel, payload) {
@@ -80,6 +83,7 @@ function showWindow() {
   if (mainWindow.isMinimized()) mainWindow.restore();
   mainWindow.show();
   mainWindow.focus();
+  refreshDeviceStatus().catch(() => {});
 }
 
 function syncStateLabel() {
@@ -418,6 +422,55 @@ function scheduleAutoSync() {
   syncTimer.unref?.();
 }
 
+// ---------- وضعیت آنلاین/آفلاین دستگاه‌ها ----------
+async function pollDeviceStatus() {
+  const devices = store.getConfig().devices;
+  for (const device of devices) {
+    const at = new Date().toISOString();
+    if (!device.active) {
+      const status = { deviceId: device.id, state: 'disabled', at };
+      deviceStatuses.set(device.id, status);
+      send('device:status', status);
+      continue;
+    }
+    try {
+      const result = await service.checkDevice(device);
+      const status = {
+        deviceId: device.id,
+        state: 'ok',
+        deviceTime: result.deviceTime || null,
+        elapsedMs: result.elapsedMs,
+        at,
+      };
+      deviceStatuses.set(device.id, status);
+      send('device:status', status);
+    } catch (error) {
+      const status = { deviceId: device.id, state: 'error', error: error.message, at };
+      deviceStatuses.set(device.id, status);
+      send('device:status', status);
+    }
+  }
+  return [...deviceStatuses.values()];
+}
+
+// یک چرخهٔ هم‌زمان برای درخواست‌های تکراری (باز شدن پنجره، بالا آمدن برنامه)
+function refreshDeviceStatus() {
+  if (!statusPromise) {
+    statusPromise = pollDeviceStatus().finally(() => {
+      statusPromise = null;
+    });
+  }
+  return statusPromise;
+}
+
+function scheduleStatusPoll() {
+  if (statusTimer) clearInterval(statusTimer);
+  statusTimer = setInterval(() => {
+    refreshDeviceStatus().catch(() => {});
+  }, 60000);
+  statusTimer.unref?.();
+}
+
 function stopLiveLog() {
   if (liveClient) {
     liveClient.stopLiveLog();
@@ -528,12 +581,14 @@ function registerIpc() {
       action: input?.id ? 'ویرایش دستگاه' : 'افزودن دستگاه',
       message: `${device.ip}:${device.port}`,
     });
+    refreshDeviceStatus().catch(() => {});
     return { device, config: store.getConfig(), summaries: summaries() };
   });
 
   handle('device:delete', (id) => {
     const device = store.getDevice(id);
     store.removeDevice(id);
+    deviceStatuses.delete(id);
     if (device) {
       log({
         level: 'warn',
@@ -557,6 +612,8 @@ function registerIpc() {
     });
     return result;
   });
+
+  handle('device:status:refresh', () => refreshDeviceStatus());
 
   handle('device:info', async (deviceId) => {
     const device = requireDevice(deviceId);
@@ -852,6 +909,7 @@ if (!gotLock) {
     createTray();
     createWindow();
     scheduleAutoSync();
+    scheduleStatusPoll();
     setupUpdater();
     applyAutoLaunch();
     updateNetworkStatus(true);
@@ -873,6 +931,7 @@ if (!gotLock) {
   app.on('before-quit', () => {
     quitting = true;
     if (syncTimer) clearInterval(syncTimer);
+    if (statusTimer) clearInterval(statusTimer);
     stopSmartWatchers();
     stopLiveLog();
   });

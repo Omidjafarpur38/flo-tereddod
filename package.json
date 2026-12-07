@@ -1,6 +1,6 @@
 {
   "name": "flo-tereddod",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "فلو تردد — مدیریت دستگاه‌های حضور و غیاب ZKTeco",
   "main": "electron/main.js",

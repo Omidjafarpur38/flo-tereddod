@@ -131,10 +131,84 @@
 
   function statusBadge(deviceId) {
     const status = state.status[deviceId];
-    if (!status) return '<span class="badge neutral">تست نشده</span>';
+    if (!status) return '<span class="badge neutral">بررسی نشده</span>';
     if (status.state === 'testing') return '<span class="badge warn">در حال تست…</span>';
-    if (status.state === 'ok') return '<span class="badge success">آنلاین</span>';
-    return `<span class="badge error" title="${esc(status.error || '')}">آفلاین</span>`;
+    if (status.state === 'disabled') return '<span class="badge neutral">غیرفعال</span>';
+    const checked = status.at ? `آخرین بررسی: ${jalali(status.at)}` : '';
+    if (status.state === 'ok') return `<span class="badge success" title="${esc(checked)}">آنلاین</span>`;
+    const title = [status.error, checked].filter(Boolean).join(' — ');
+    return `<span class="badge error" title="${esc(title)}">آفلاین</span>`;
+  }
+
+  const pad2 = (value) => String(value).padStart(2, '0');
+  const clockText = (input) => {
+    const date = input instanceof Date ? input : new Date(input);
+    if (Number.isNaN(date.getTime())) return '—';
+    return `${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
+  };
+  const WEEKDAYS = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'];
+  const weekdayOf = (date) => WEEKDAYS[date.getDay()] || '';
+  const jalaliDate = (date) => {
+    try {
+      return window.flo.formatJalali(date, false);
+    } catch {
+      return '—';
+    }
+  };
+
+  function deviceClockRows() {
+    if (!state.config.devices.length) return '<span class="muted text-sm">دستگاهی ثبت نشده است.</span>';
+    return state.config.devices
+      .map((device) => {
+        const status = state.status[device.id] || {};
+        const online = status.state === 'ok';
+        const time = online && status.deviceTime ? clockText(status.deviceTime) : '—';
+        const note = !device.active
+          ? 'غیرفعال'
+          : online
+            ? `آخرین خواندن: ${status.at ? clockText(status.at) : '—'}`
+            : status.at
+              ? `آفلاین — بررسی ${clockText(status.at)}`
+              : 'در انتظار بررسی…';
+        return `<div class="clock-device">
+          <span class="clock-device-name">${esc(device.name)}</span>
+          <strong class="clock-device-time mono">${esc(time)}</strong>
+          <span class="clock-device-note ${online ? 'ok' : 'off'}">${esc(note)}</span>
+        </div>`;
+      })
+      .join('');
+  }
+
+  function clockBar() {
+    const now = new Date();
+    return `<div class="clock-bar card">
+      <div class="clock-block">
+        <span class="clock-label">${icon('clock')} ساعت سیستم</span>
+        <strong class="clock-value mono" id="sys-clock">${clockText(now)}</strong>
+        <span class="clock-sub" id="sys-date">${jalaliDate(now)} · ${weekdayOf(now)}</span>
+      </div>
+      <div class="clock-block">
+        <span class="clock-label">تاریخ شمسی</span>
+        <strong class="clock-value" id="sys-jdate">${jalaliDate(now)}</strong>
+        <span class="clock-sub" id="sys-weekday">${weekdayOf(now)}</span>
+      </div>
+      <div class="clock-block clock-devices-block">
+        <span class="clock-label">${icon('device')} ساعت دستگاه</span>
+        <div class="clock-devices">${deviceClockRows()}</div>
+      </div>
+    </div>`;
+  }
+
+  function tickClock() {
+    const now = new Date();
+    const time = $('#sys-clock');
+    if (time) time.textContent = clockText(now);
+    const date = $('#sys-date');
+    if (date) date.textContent = `${jalaliDate(now)} · ${weekdayOf(now)}`;
+    const jdate = $('#sys-jdate');
+    if (jdate) jdate.textContent = jalaliDate(now);
+    const weekday = $('#sys-weekday');
+    if (weekday) weekday.textContent = weekdayOf(now);
   }
 
   // ---------- layout ----------
@@ -315,6 +389,7 @@
       .join('');
 
     const body = `
+      ${clockBar()}
       <div class="stats">
         <div class="stat card accent">
           <div class="stat-label">دستگاه‌های ثبت‌شده</div>
@@ -1066,7 +1141,7 @@
         const summary = summaryFor(device.id);
         return `<tr>
           <td><div class="device-name"><span class="device-avatar">${icon('device')}</span><div><strong>${esc(device.name)}</strong><span>${esc(device.ip)}:${esc(device.port)}</span></div></div></td>
-          <td>${device.active ? '<span class="badge success">فعال</span>' : '<span class="badge neutral">غیرفعال</span>'}</td>
+          <td>${statusBadge(device.id)}${device.active ? '' : ' <span class="badge plain">در همگام‌سازی غیرفعال</span>'}</td>
           <td>${summary.userCount ? fa(summary.userCount) : '—'}</td>
           <td>${summary.punchCount ? fa(summary.punchCount) : '—'}</td>
           <td class="muted text-sm" title="${summary.updatedAt ? esc(jalali(summary.updatedAt)) : ''}">${since(summary.updatedAt)}</td>
@@ -1297,7 +1372,12 @@
     render();
     try {
       const result = await call(window.flo.testDevice(device));
-      state.status[deviceId] = { state: 'ok', info: result.info, at: Date.now() };
+      state.status[deviceId] = {
+        state: 'ok',
+        info: result.info,
+        deviceTime: result.info?.deviceTime || null,
+        at: Date.now(),
+      };
       toast(`اتصال به ${device.name} برقرار شد${result.info.serial ? ` — سریال ${result.info.serial}` : ''}.`);
     } catch (error) {
       state.status[deviceId] = { state: 'error', error: error.message, at: Date.now() };
@@ -1318,7 +1398,7 @@
           const result = await call(window.flo.deviceInfo(device.id));
           state.toolInfo = result.info;
           if (result.summaries) state.summaries = result.summaries;
-          state.status[device.id] = { state: 'ok', info: result.info, at: Date.now() };
+          state.status[device.id] = { state: 'ok', info: result.info, deviceTime: result.info?.deviceTime || null, at: Date.now() };
           toast(`اطلاعات ${device.name} دریافت شد.`);
           break;
         }
@@ -1909,6 +1989,12 @@
     if (status.ok === false) toast(`ارسال لحظه‌ای تردد ناموفق بود: ${status.error || 'خطا'}`, 'error');
   });
 
+  window.flo.onDeviceStatus((status) => {
+    if (!status?.deviceId) return;
+    state.status[status.deviceId] = { ...(state.status[status.deviceId] || {}), ...status };
+    if (state.page === 'devices' || state.page === 'sync' || state.page === 'tools') render();
+  });
+
   // ---------- boot ----------
   (async function boot() {
     try {
@@ -1925,6 +2011,20 @@
       $('#app-version').textContent = data.version;
       render();
       if (data.config.devices.length) render();
+      tickClock();
+      setInterval(tickClock, 1000);
+      if (data.config.devices.length) {
+        call(window.flo.refreshDeviceStatus())
+          .then((list) => {
+            for (const status of Array.isArray(list) ? list : []) {
+              if (status?.deviceId) {
+                state.status[status.deviceId] = { ...(state.status[status.deviceId] || {}), ...status };
+              }
+            }
+            if (state.page === 'devices' || state.page === 'sync' || state.page === 'tools') render();
+          })
+          .catch(() => {});
+      }
     } catch (error) {
       $('#content').innerHTML = `<div class="card"><div class="empty"><span class="empty-icon">${icon('alert')}</span><strong>برنامه بالا نیامد</strong><p>${esc(error.message)}</p></div></div>`;
     }

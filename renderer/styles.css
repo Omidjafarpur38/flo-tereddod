@@ -586,6 +586,94 @@ p {
   background: radial-gradient(circle, rgba(255, 255, 255, 0.22), transparent 70%);
 }
 
+/* ---------- clocks ---------- */
+.clock-bar {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.8fr) minmax(150px, 0.8fr) minmax(240px, 1.8fr);
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+
+.clock-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 18px;
+}
+
+.clock-block + .clock-block {
+  border-inline-start: 1px solid var(--line);
+}
+
+.clock-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.clock-label svg {
+  width: 14px;
+  height: 14px;
+}
+
+.clock-value {
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.35;
+}
+
+.clock-value.mono {
+  direction: ltr;
+  text-align: right;
+  font-size: 26px;
+}
+
+.clock-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.clock-devices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 3px;
+}
+
+.clock-device {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.clock-device-name {
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.clock-device-time {
+  font-weight: 700;
+  color: var(--brand-700);
+}
+
+.clock-device-note {
+  margin-inline-start: auto;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.clock-device-note.ok {
+  color: #0b7a44;
+}
+
+.clock-device-note.off {
+  color: var(--err);
+}
+
 /* ---------- toolbar ---------- */
 .toolbar {
   display: flex;
@@ -705,7 +793,7 @@ table.table {
   font-size: 13px;
 }
 
-.device-name span {
+.device-name div span {
   display: block;
   font-size: 11px;
   color: var(--muted);
@@ -760,6 +848,15 @@ table.table {
 
 .badge.neutral::before,
 .badge.plain::before {
+  display: none;
+}
+
+.badge svg {
+  width: 13px;
+  height: 13px;
+}
+
+.badge:has(svg)::before {
   display: none;
 }
 
@@ -1096,7 +1193,7 @@ table.table {
   font-weight: 500;
 }
 
-.tool span {
+.tool strong + span {
   display: block;
   font-size: 11px;
   color: var(--muted);
@@ -1360,5 +1457,13 @@ table.table {
   }
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .clock-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .clock-devices-block {
+    grid-column: 1 / -1;
+    border-inline-start: 0;
+    border-top: 1px solid var(--line);
   }
 }

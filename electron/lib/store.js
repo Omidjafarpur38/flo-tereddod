@@ -103,7 +103,12 @@ class Store {
   }
 
   saveConfig(patch) {
-    this.config = normalizeConfig({ ...this.config, ...(patch || {}) });
+    const input = { ...this.config, ...(patch || {}) };
+    // بخش‌های تنظیمات تکه‌تکه ذخیره می‌شوند؛ ادغام عمیق جلوی پاک‌شدن بقیهٔ گزینه‌ها را می‌گیرد.
+    for (const key of ['server', 'sync', 'updates', 'ui']) {
+      input[key] = { ...(this.config[key] || {}), ...(patch?.[key] || {}) };
+    }
+    this.config = normalizeConfig(input);
     writeJson(this.configFile, this.config);
     return this.config;
   }

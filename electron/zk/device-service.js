@@ -87,6 +87,25 @@ async function testDevice(device) {
   return { info, elapsedMs: Date.now() - startedAt };
 }
 
+// بررسی سبک وضعیت اتصال: فقط اتصال و خواندن ساعت دستگاه (بدون تغییر صدا یا داده)
+async function checkDevice(device) {
+  const startedAt = Date.now();
+  const client = new ZKClient(device, { timeout: 4000 });
+  await client.connect();
+  try {
+    let deviceTime = null;
+    try {
+      const time = await client.getTime();
+      if (time) deviceTime = time.toISOString();
+    } catch {
+      /* بعضی دستگاه‌ها خواندن ساعت را محدود می‌کنند؛ اتصال برقرار است */
+    }
+    return { online: true, deviceTime, elapsedMs: Date.now() - startedAt };
+  } finally {
+    await client.close(true).catch(() => {});
+  }
+}
+
 async function pullDevice(device, { users = true, punches = true, onProgress } = {}) {
   const startedAt = Date.now();
   const result = await withDevice(device, async (client) => {
@@ -301,6 +320,7 @@ async function startLiveLog(device, onEvent) {
 
 module.exports = {
   testDevice,
+  checkDevice,
   pullDevice,
   syncDevice,
   syncAll,
