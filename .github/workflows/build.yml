@@ -1,0 +1,56 @@
+name: build
+
+# Builds the Windows NSIS installer from source on a clean runner and runs the tests.
+# The artifact is intentionally unsigned; signing is added separately once the
+# SignPath Foundation application is approved.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Build installer (unsigned)
+        run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Hash the installer
+        shell: pwsh
+        run: |
+          $f = Get-ChildItem release\*.exe | Select-Object -First 1
+          $h = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$h  $($f.Name)" | Set-Content -NoNewline -Encoding ascii release\SHA256SUMS.txt
+          $sig = Get-AuthenticodeSignature $f.FullName
+          "Authenticode status: $($sig.Status) (expected: NotSigned)"
+          "$($f.Name)  $($f.Length) bytes  sha256 $h"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: |
+            release/*.exe
+            release/*.yml
+            release/SHA256SUMS.txt
+          if-no-files-found: error

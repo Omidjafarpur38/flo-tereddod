@@ -152,7 +152,7 @@ npm test
 - روی سخت‌افزار واقعی ZKTeco آزمایش نشده است؛ مسیر پروتکل با شبیه‌ساز و مقایسه با پیاده‌سازی مرجع بررسی شده است.
 - مسیر UDP پیاده‌سازی شده اما با دستگاه واقعی آزموده نشده است.
 - نوشتن رکورد حضور روی دستگاه و انتقال اثر انگشت پیاده نشده است (بازیابی فقط پرسنل است).
-- امضای دیجیتال ندارد؛ برای انتشار عمومی گواهی کد لازم است.
+- نسخهٔ فعلی امضای دیجیتال ندارد و نصب‌کننده «unsigned» است؛ درخواست امضای رایگان SignPath Foundation در حال بررسی است و تا صدور گواهی، همین وضعیت صادقانه اعلام می‌شود.
 - قرارداد سرور پیش‌فرض است و باید با API نهایی (مثلاً ERP پس‌شاک) تطبیق داده شود.
 
 ## امنیت
@@ -161,3 +161,15 @@ npm test
 - توکن، رمز دستگاه و محتوای بکاپ در گزارش فعالیت نوشته نمی‌شود.
 - CSP رابط کاربری فعال است و دسترسی Node در صفحهٔ رابط بسته است (`contextIsolation`).
 - برای اجرای آزمایشی با پوشهٔ دادهٔ جدا: متغیر محیطی `FLO_DATA_DIR` را تنظیم کنید.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Committers and reviewers: [@Omidjafarpur38](https://github.com/Omidjafarpur38)
+- Approvers: [@Omidjafarpur38](https://github.com/Omidjafarpur38)
+- Privacy policy: [PRIVACY.md](PRIVACY.md) (what is stored locally and what is sent to the ERP server).
+
+## مجوز
+
+MIT، فایل [LICENSE](LICENSE). برنامه «همان‌طور که هست» ارائه می‌شود، بدون ضمانت.

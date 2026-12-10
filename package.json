@@ -8,7 +8,11 @@
     "name": "Flo Tereddod",
     "email": "info@flopoushak.ir"
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Omidjafarpur38/flo-tereddod.git"
+  },
   "scripts": {
     "start": "electron .",
     "test": "node --test test/",
