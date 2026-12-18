@@ -1,70 +1,8 @@
 {
   "communities": {
     "0": [
-      "electron_lib_store_defaults",
-      "electron_zk_client",
-      "electron_zk_client_dgram",
-      "electron_zk_client_encodefixed",
-      "electron_zk_client_errors",
-      "electron_zk_client_iconv",
-      "electron_zk_client_net",
-      "electron_zk_client_persianscore",
-      "electron_zk_constants",
-      "electron_zk_constants_command_names",
-      "electron_zk_constants_commands",
-      "electron_zk_constants_max_chunk",
-      "electron_zk_constants_privileges",
-      "electron_zk_constants_request_data",
-      "electron_zk_constants_ushrt_max",
-      "electron_zk_protocol",
-      "electron_zk_protocol_buildpacket",
-      "electron_zk_protocol_checksum",
-      "electron_zk_protocol_decodeattendance",
-      "electron_zk_protocol_decodepackedtime",
-      "electron_zk_protocol_decoderealtimelog",
-      "electron_zk_protocol_decodeudppacket",
-      "electron_zk_protocol_decodeuser",
-      "electron_zk_protocol_encodepackedtime",
-      "electron_zk_protocol_iconv",
-      "electron_zk_protocol_magic",
-      "electron_zk_protocol_readcstring",
-      "electron_zk_protocol_readframe",
-      "electron_zk_protocol_splitat",
-      "electron_zk_protocol_splitrecords",
-      "ref_dgram",
-      "ref_net",
-      "ref_node_assert",
-      "ref_node_fs",
-      "ref_node_module",
-      "ref_node_net",
-      "ref_node_os",
-      "ref_node_path",
-      "ref_node_test",
-      "test_client_test",
-      "test_client_test_generatepunches",
-      "test_client_test_generateusers",
-      "test_client_test_require",
-      "test_mock_device",
-      "test_mock_device_buildpunchrecord",
-      "test_mock_device_builduserrecord",
-      "test_mock_device_countbuffer",
-      "test_mock_device_frame",
-      "test_mock_device_require",
-      "test_mock_device_startmockdevice",
-      "test_mock_device_startmockdevice_handle",
-      "test_protocol_test",
-      "test_protocol_test_buildattendance",
-      "test_protocol_test_builduser",
-      "test_protocol_test_iconv",
-      "test_protocol_test_require",
-      "test_store_test",
-      "test_store_test_require",
-      "test_update_manifest_test",
-      "test_update_manifest_test_require",
-      "test_update_manifest_test_sample"
-    ],
-    "1": [
       "electron_zk_client_friendlyerror",
+      "electron_zk_client_persianscore",
       "electron_zk_client_zkclient",
       "electron_zk_client_zkclient_clearattendancelog",
       "electron_zk_client_zkclient_close",
@@ -106,7 +44,6 @@
       "electron_zk_device_service_pulldevice",
       "electron_zk_device_service_readinfo",
       "electron_zk_device_service_restoreusers",
-      "electron_zk_device_service_setdeviceoptions",
       "electron_zk_device_service_setdevicetime",
       "electron_zk_device_service_startlivelog",
       "electron_zk_device_service_syncall",
@@ -115,9 +52,15 @@
       "electron_zk_device_service_testdevice",
       "electron_zk_device_service_transferusers",
       "electron_zk_device_service_withdevice",
-      "electron_zk_device_service_writeusers"
+      "electron_zk_device_service_writeusers",
+      "electron_zk_protocol_buildpacket",
+      "electron_zk_protocol_decodeattendance",
+      "electron_zk_protocol_decodepackedtime",
+      "electron_zk_protocol_decoderealtimelog",
+      "electron_zk_protocol_decodeuser",
+      "electron_zk_protocol_readcstring"
     ],
-    "2": [
+    "1": [
       "electron_main",
       "electron_main_app_browserwindow_tray_nativeimage_dialog_ipcmain_menu_shell_net",
       "electron_main_applyautolaunch",
@@ -163,7 +106,50 @@
       "electron_server_client_serverclient_listusers",
       "electron_server_client_serverclient_push",
       "electron_server_client_serverclient_request",
-      "electron_server_client_serverclient_test"
+      "electron_server_client_serverclient_test",
+      "electron_zk_device_service_setdeviceoptions"
+    ],
+    "2": [
+      "electron_zk_client",
+      "electron_zk_client_dgram",
+      "electron_zk_client_encodefixed",
+      "electron_zk_client_errors",
+      "electron_zk_client_iconv",
+      "electron_zk_client_net",
+      "electron_zk_constants",
+      "electron_zk_constants_command_names",
+      "electron_zk_constants_commands",
+      "electron_zk_constants_max_chunk",
+      "electron_zk_constants_privileges",
+      "electron_zk_constants_request_data",
+      "electron_zk_constants_ushrt_max",
+      "electron_zk_protocol",
+      "electron_zk_protocol_checksum",
+      "electron_zk_protocol_decodeudppacket",
+      "electron_zk_protocol_encodepackedtime",
+      "electron_zk_protocol_iconv",
+      "electron_zk_protocol_magic",
+      "electron_zk_protocol_readframe",
+      "electron_zk_protocol_splitat",
+      "electron_zk_protocol_splitrecords",
+      "package_dependencies_iconv_lite",
+      "ref_dgram",
+      "ref_iconv_lite",
+      "ref_net",
+      "ref_node_net",
+      "test_mock_device",
+      "test_mock_device_buildpunchrecord",
+      "test_mock_device_builduserrecord",
+      "test_mock_device_countbuffer",
+      "test_mock_device_frame",
+      "test_mock_device_require",
+      "test_mock_device_startmockdevice",
+      "test_mock_device_startmockdevice_handle",
+      "test_protocol_test",
+      "test_protocol_test_buildattendance",
+      "test_protocol_test_builduser",
+      "test_protocol_test_iconv",
+      "test_protocol_test_require"
     ],
     "3": [
       "renderer_app",
@@ -244,6 +230,36 @@
       "ref_path"
     ],
     "5": [
+      "electron_lib_store_defaults",
+      "electron_lib_update_manifest",
+      "electron_lib_update_manifest_check",
+      "electron_lib_update_manifest_downloadurl",
+      "electron_lib_update_manifest_fetchjson",
+      "electron_lib_update_manifest_https",
+      "electron_lib_update_manifest_isnewer",
+      "electron_lib_update_manifest_normalizeversion",
+      "electron_lib_update_manifest_parseversion",
+      "electron_lib_update_manifest_pickinstaller",
+      "electron_lib_update_manifest_url",
+      "ref_https",
+      "ref_node_assert",
+      "ref_node_fs",
+      "ref_node_module",
+      "ref_node_os",
+      "ref_node_path",
+      "ref_node_test",
+      "ref_url",
+      "test_client_test",
+      "test_client_test_generatepunches",
+      "test_client_test_generateusers",
+      "test_client_test_require",
+      "test_store_test",
+      "test_store_test_require",
+      "test_update_manifest_test",
+      "test_update_manifest_test_require",
+      "test_update_manifest_test_sample"
+    ],
+    "6": [
       "package",
       "package_author",
       "package_author_email",
@@ -251,7 +267,6 @@
       "package_dependencies",
       "package_dependencies_electron_updater",
       "package_dependencies_exceljs",
-      "package_dependencies_iconv_lite",
       "package_description",
       "package_devdependencies",
       "package_devdependencies_electron",
@@ -272,10 +287,9 @@
       "ref_electron",
       "ref_electron_builder",
       "ref_electron_updater",
-      "ref_exceljs",
-      "ref_iconv_lite"
+      "ref_exceljs"
     ],
-    "6": [
+    "7": [
       "github_workflows_build",
       "github_workflows_build_env_csc_identity_auto_discovery",
       "github_workflows_build_jobs",
@@ -303,7 +317,7 @@
       "github_workflows_build_with_node_version",
       "github_workflows_build_with_path"
     ],
-    "7": [
+    "8": [
       "package_build",
       "package_build_appid",
       "package_build_directories",
@@ -328,7 +342,7 @@
       "package_win_icon",
       "package_win_target"
     ],
-    "8": [
+    "9": [
       "electron_lib_jalali",
       "electron_lib_jalali_breaks",
       "electron_lib_jalali_d2g",
@@ -347,7 +361,7 @@
       "test_jalali_test_cases",
       "test_jalali_test_require"
     ],
-    "9": [
+    "10": [
       "github_workflows_codebase_intelligence_sync",
       "github_workflows_codebase_intelligence_sync_jobs",
       "github_workflows_codebase_intelligence_sync_jobs_sync_intelligence",
@@ -366,7 +380,7 @@
       "github_workflows_codebase_intelligence_sync_sync_intelligence_steps",
       "github_workflows_codebase_intelligence_sync_with_python_version"
     ],
-    "10": [
+    "11": [
       "electron_lib_excel",
       "electron_lib_excel_celltext",
       "electron_lib_excel_exceljs",
@@ -379,46 +393,32 @@
       "electron_lib_excel_privilege_aliases",
       "electron_lib_excel_readpeople",
       "electron_lib_excel_writetemplate"
-    ],
-    "11": [
-      "electron_lib_update_manifest",
-      "electron_lib_update_manifest_check",
-      "electron_lib_update_manifest_downloadurl",
-      "electron_lib_update_manifest_fetchjson",
-      "electron_lib_update_manifest_https",
-      "electron_lib_update_manifest_isnewer",
-      "electron_lib_update_manifest_normalizeversion",
-      "electron_lib_update_manifest_parseversion",
-      "electron_lib_update_manifest_pickinstaller",
-      "electron_lib_update_manifest_url",
-      "ref_https",
-      "ref_url"
     ]
   },
   "cohesion": {
-    "0": 0.05081967213114754,
-    "1": 0.1048265460030166,
-    "2": 0.10917874396135266,
+    "0": 0.09316394434361766,
+    "1": 0.10730804810360776,
+    "2": 0.08333333333333333,
     "3": 0.13229018492176386,
     "4": 0.09523809523809523,
-    "5": 0.07816091954022988,
-    "6": 0.07692307692307693,
-    "7": 0.08695652173913043,
-    "8": 0.29411764705882354,
-    "9": 0.11764705882352941,
-    "10": 0.30303030303030304,
-    "11": 0.2727272727272727
+    "5": 0.10846560846560846,
+    "6": 0.082010582010582,
+    "7": 0.07692307692307693,
+    "8": 0.08695652173913043,
+    "9": 0.29411764705882354,
+    "10": 0.11764705882352941,
+    "11": 0.30303030303030304
   },
   "gods": [
+    {
+      "id": "electron_main_registeripc",
+      "label": "registerIpc()",
+      "degree": 36
+    },
     {
       "id": "electron_zk_client_zkclient",
       "label": "ZKClient",
       "degree": 35
-    },
-    {
-      "id": "electron_main_registeripc",
-      "label": "registerIpc()",
-      "degree": 23
     },
     {
       "id": "electron_lib_store_store",
@@ -456,66 +456,66 @@
       "degree": 10
     },
     {
-      "id": "renderer_app_call",
-      "label": "call()",
+      "id": "electron_zk_device_service_startlivelog",
+      "label": "startLiveLog()",
       "degree": 10
     }
   ],
   "surprises": [
     {
+      "source": "handle()",
+      "target": "encodePackedTime()",
+      "source_files": [
+        "test/mock-device.mjs",
+        "electron/zk/protocol.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "connects across different repos/directories; peripheral node `handle()` unexpectedly reaches hub `encodePackedTime()`"
+    },
+    {
+      "source": "buildAttendance()",
+      "target": "encodePackedTime()",
+      "source_files": [
+        "test/protocol.test.mjs",
+        "electron/zk/protocol.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "connects across different repos/directories; peripheral node `buildAttendance()` unexpectedly reaches hub `encodePackedTime()`"
+    },
+    {
       "source": "registerIpc()",
-      "target": "formatJalali()",
+      "target": "writeTemplate()",
       "source_files": [
         "electron/main.js",
-        "electron/lib/jalali.js"
+        "electron/lib/excel.js"
       ],
       "confidence": "EXTRACTED",
       "relation": "calls",
-      "why": "bridges separate communities"
+      "why": "bridges separate communities; peripheral node `writeTemplate()` unexpectedly reaches hub `registerIpc()`"
     },
     {
-      "source": "startLiveLog()",
-      "target": "formatJalali()",
-      "source_files": [
-        "electron/zk/device-service.js",
-        "electron/lib/jalali.js"
-      ],
-      "confidence": "EXTRACTED",
-      "relation": "calls",
-      "why": "bridges separate communities"
-    },
-    {
-      "source": "formatPunch()",
-      "target": "toJalali()",
-      "source_files": [
-        "electron/zk/protocol.js",
-        "electron/lib/jalali.js"
-      ],
-      "confidence": "EXTRACTED",
-      "relation": "calls",
-      "why": "cross-file semantic connection"
-    },
-    {
-      "source": "formatPunch()",
-      "target": "pad()",
-      "source_files": [
-        "electron/zk/protocol.js",
-        "electron/lib/jalali.js"
-      ],
-      "confidence": "EXTRACTED",
-      "relation": "calls",
-      "why": "cross-file semantic connection"
-    },
-    {
-      "source": "autoPushAll()",
-      "target": "ServerClient",
+      "source": "registerIpc()",
+      "target": "buildBackup()",
       "source_files": [
         "electron/main.js",
-        "electron/server-client.js"
+        "electron/zk/device-service.js"
       ],
       "confidence": "EXTRACTED",
       "relation": "calls",
-      "why": "cross-file semantic connection"
+      "why": "bridges separate communities; peripheral node `buildBackup()` unexpectedly reaches hub `registerIpc()`"
+    },
+    {
+      "source": "buildPunchRecord()",
+      "target": "encodePackedTime()",
+      "source_files": [
+        "test/mock-device.mjs",
+        "electron/zk/protocol.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "connects across different repos/directories"
     }
   ],
   "tokens": {

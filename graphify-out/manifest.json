@@ -1,155 +1,168 @@
 {
   ".claude/settings.json": {
-    "mtime": 1797601426.685633,
-    "seen": 1797601482.6208296,
-    "ast_hash": "006012ec5a3dce23a1175d927b6408ad",
-    "semantic_hash": "006012ec5a3dce23a1175d927b6408ad",
+    "mtime": 1797602094.3934424,
+    "seen": 1797602101.1269083,
+    "ast_hash": "0a0ef578e59e2bb38c69f1dcb49a0e1a",
+    "semantic_hash": "0a0ef578e59e2bb38c69f1dcb49a0e1a",
     "ast_empty": true
   },
   ".codex/hooks.json": {
-    "mtime": 1797601427.7817612,
-    "seen": 1797601482.6208544,
-    "ast_hash": "5ebef3dd159986e465ab65e4014107ec",
-    "semantic_hash": "5ebef3dd159986e465ab65e4014107ec",
+    "mtime": 1797602094.3938696,
+    "seen": 1797602101.1269116,
+    "ast_hash": "005ac71c84af2cae38e255e2b9de2411",
+    "semantic_hash": "005ac71c84af2cae38e255e2b9de2411",
     "ast_empty": true
   },
   ".github/workflows/build.yml": {
-    "mtime": 1797601374.159868,
-    "seen": 1797601482.6208653,
-    "ast_hash": "bc89f047a3c5656efe37383257618ef3",
-    "semantic_hash": "bc89f047a3c5656efe37383257618ef3"
+    "mtime": 1797602094.3951766,
+    "seen": 1797602101.1269133,
+    "ast_hash": "f7cc31229acb32b0aeef0334ac6f442b",
+    "semantic_hash": "f7cc31229acb32b0aeef0334ac6f442b"
   },
   ".github/workflows/codebase-intelligence-sync.yml": {
-    "mtime": 1797601417.0389538,
-    "seen": 1797601482.6220105,
+    "mtime": 1797602094.3952355,
+    "seen": 1797602101.1269639,
     "ast_hash": "cc3afeec4422360e7b10d091799db23d",
     "semantic_hash": "cc3afeec4422360e7b10d091799db23d"
   },
   "electron/lib/app-config.js": {
-    "mtime": 1797601374.2400084,
-    "seen": 1797601482.6228614,
-    "ast_hash": "9145205660a689c747de55f49561eb5e",
-    "semantic_hash": "9145205660a689c747de55f49561eb5e"
+    "mtime": 1797602094.401312,
+    "seen": 1797602101.1270156,
+    "ast_hash": "6d91612e28229ef4fd1ac4d560f99fc2",
+    "semantic_hash": "6d91612e28229ef4fd1ac4d560f99fc2"
   },
   "electron/lib/excel.js": {
-    "mtime": 1797601374.2420142,
-    "seen": 1797601482.623311,
-    "ast_hash": "0dad3d8d4c906f8abfbbbacaf378bf99",
-    "semantic_hash": "0dad3d8d4c906f8abfbbbacaf378bf99"
+    "mtime": 1797602094.401366,
+    "seen": 1797602101.1270478,
+    "ast_hash": "34461588237b2be4dc9ce8343d2f7a68",
+    "semantic_hash": "34461588237b2be4dc9ce8343d2f7a68"
   },
   "electron/lib/jalali.js": {
-    "mtime": 1797601374.244007,
-    "seen": 1797601482.623651,
-    "ast_hash": "a031b8c6477ab4a878a83126a08605a5",
-    "semantic_hash": "a031b8c6477ab4a878a83126a08605a5"
+    "mtime": 1797602094.401366,
+    "seen": 1797602101.127078,
+    "ast_hash": "80c13c08796adbad595ec9800c562963",
+    "semantic_hash": "80c13c08796adbad595ec9800c562963"
   },
   "electron/lib/store.js": {
-    "mtime": 1797601374.24601,
-    "seen": 1797601482.6239936,
-    "ast_hash": "84ccb3220bfb6161e19fcdefb6ce20e6",
-    "semantic_hash": "84ccb3220bfb6161e19fcdefb6ce20e6"
+    "mtime": 1797602094.401366,
+    "seen": 1797602101.1271079,
+    "ast_hash": "2e02d81a88201ff12f253a27bcac78ae",
+    "semantic_hash": "2e02d81a88201ff12f253a27bcac78ae"
   },
   "electron/lib/update-manifest.js": {
-    "mtime": 1797601374.2496624,
-    "seen": 1797601482.6243098,
-    "ast_hash": "28dcf1a727635fbb88e210d18076e72b",
-    "semantic_hash": "28dcf1a727635fbb88e210d18076e72b"
+    "mtime": 1797602094.401366,
+    "seen": 1797602101.1271386,
+    "ast_hash": "c5fe25b2340b18807599b8970e32eeb4",
+    "semantic_hash": "c5fe25b2340b18807599b8970e32eeb4"
   },
   "electron/main.js": {
-    "mtime": 1797601374.2536597,
-    "seen": 1797601482.6245942,
-    "ast_hash": "745d200bf8e0dc484f298b1ac2044d82",
-    "semantic_hash": "745d200bf8e0dc484f298b1ac2044d82"
+    "mtime": 1797602094.401366,
+    "seen": 1797602101.127168,
+    "ast_hash": "c9049077c436c0d514cefc210ee5b898",
+    "semantic_hash": "c9049077c436c0d514cefc210ee5b898"
   },
   "electron/preload.js": {
-    "mtime": 1797601374.2556617,
-    "seen": 1797601482.624897,
-    "ast_hash": "cb60aa042d4185b33a1ac63507573589",
-    "semantic_hash": "cb60aa042d4185b33a1ac63507573589"
+    "mtime": 1797602094.401366,
+    "seen": 1797602101.1271951,
+    "ast_hash": "c0814d9996bfb64452e00742df098251",
+    "semantic_hash": "c0814d9996bfb64452e00742df098251"
   },
   "electron/server-client.js": {
-    "mtime": 1797601374.2576616,
-    "seen": 1797601482.625243,
-    "ast_hash": "0b5f98a673a77c19eab02fc333bd1413",
-    "semantic_hash": "0b5f98a673a77c19eab02fc333bd1413"
+    "mtime": 1797602094.401366,
+    "seen": 1797602101.127222,
+    "ast_hash": "6a5a9f3e60d3f2c155e211ec893fff28",
+    "semantic_hash": "6a5a9f3e60d3f2c155e211ec893fff28"
   },
   "electron/zk/client.js": {
-    "mtime": 1797601374.2586582,
-    "seen": 1797601482.6261709,
-    "ast_hash": "e9026a4d6a7f71c764aea9a1559ced5a",
-    "semantic_hash": "e9026a4d6a7f71c764aea9a1559ced5a"
+    "mtime": 1797602094.401366,
+    "seen": 1797602101.1272483,
+    "ast_hash": "e8f1f93bb2c5144ac5e691b83ae146e5",
+    "semantic_hash": "e8f1f93bb2c5144ac5e691b83ae146e5"
   },
   "electron/zk/constants.js": {
-    "mtime": 1797601374.261217,
-    "seen": 1797601482.626683,
-    "ast_hash": "127374e100462f428bed210261e0531d",
-    "semantic_hash": "127374e100462f428bed210261e0531d"
+    "mtime": 1797602094.4019134,
+    "seen": 1797602101.1272774,
+    "ast_hash": "7f9d9c767a90ad2e3fbaeaf6d2ade512",
+    "semantic_hash": "7f9d9c767a90ad2e3fbaeaf6d2ade512"
   },
   "electron/zk/device-service.js": {
-    "mtime": 1797601374.2622309,
-    "seen": 1797601482.6270263,
-    "ast_hash": "9f84e6b109abd2190562f033cd914c25",
-    "semantic_hash": "9f84e6b109abd2190562f033cd914c25"
+    "mtime": 1797602094.4019134,
+    "seen": 1797602101.1273062,
+    "ast_hash": "9407d72850634829f98e4132010219df",
+    "semantic_hash": "9407d72850634829f98e4132010219df"
   },
   "electron/zk/protocol.js": {
-    "mtime": 1797601374.2642167,
-    "seen": 1797601482.6273098,
-    "ast_hash": "cb63f50015b78689383ae6bc1d738395",
-    "semantic_hash": "cb63f50015b78689383ae6bc1d738395"
+    "mtime": 1797602094.4019134,
+    "seen": 1797602101.127335,
+    "ast_hash": "3b1489673917544fc5d2892e78b56298",
+    "semantic_hash": "3b1489673917544fc5d2892e78b56298"
   },
   "package.json": {
-    "mtime": 1797601374.2702067,
-    "seen": 1797601482.627612,
-    "ast_hash": "cc6e17d4d2ff408555de19819f4de0cf",
-    "semantic_hash": "cc6e17d4d2ff408555de19819f4de0cf"
+    "mtime": 1797602094.402392,
+    "seen": 1797602101.1273637,
+    "ast_hash": "06578d3f8f7e158ee5cb4ca35a3674bc",
+    "semantic_hash": "06578d3f8f7e158ee5cb4ca35a3674bc"
   },
   "renderer/app.js": {
-    "mtime": 1797601374.2769618,
-    "seen": 1797601482.6278841,
-    "ast_hash": "5c1021c452b344e61a732656b3530061",
-    "semantic_hash": "5c1021c452b344e61a732656b3530061"
+    "mtime": 1797602094.4032967,
+    "seen": 1797602101.1273873,
+    "ast_hash": "f993864e90af98569832e340ab6138f8",
+    "semantic_hash": "f993864e90af98569832e340ab6138f8"
   },
   "repomix.config.json": {
-    "mtime": 1797601416.9996345,
-    "seen": 1797601482.628162,
+    "mtime": 1797602094.4032967,
+    "seen": 1797602101.127416,
     "ast_hash": "12b4e146ae56e24aae06fbaf9fdd3956",
     "semantic_hash": "12b4e146ae56e24aae06fbaf9fdd3956",
     "ast_empty": true
   },
   "test/client.test.mjs": {
-    "mtime": 1797601374.285487,
-    "seen": 1797601482.628168,
-    "ast_hash": "fb0eb9506f81fb555ae99e711e4cbf29",
-    "semantic_hash": "fb0eb9506f81fb555ae99e711e4cbf29"
+    "mtime": 1797602094.4032967,
+    "seen": 1797602101.1274166,
+    "ast_hash": "67b852a0ae040c5bff36a48bf00e70f6",
+    "semantic_hash": "67b852a0ae040c5bff36a48bf00e70f6"
   },
   "test/jalali.test.mjs": {
-    "mtime": 1797601374.2865593,
-    "seen": 1797601482.6284287,
-    "ast_hash": "76498a6282ee2fa9a0e6e8af0143aae0",
-    "semantic_hash": "76498a6282ee2fa9a0e6e8af0143aae0"
+    "mtime": 1797602094.404269,
+    "seen": 1797602101.1274436,
+    "ast_hash": "3f518387909434c946cf325d0dc2ec67",
+    "semantic_hash": "3f518387909434c946cf325d0dc2ec67"
   },
   "test/mock-device.mjs": {
-    "mtime": 1797601374.2885666,
-    "seen": 1797601482.6287124,
-    "ast_hash": "4ffab9a9e088f4930bf151d8faf17195",
-    "semantic_hash": "4ffab9a9e088f4930bf151d8faf17195"
+    "mtime": 1797602094.404269,
+    "seen": 1797602101.127469,
+    "ast_hash": "10870852709d8ac2d2ea2de55b3e1681",
+    "semantic_hash": "10870852709d8ac2d2ea2de55b3e1681"
   },
   "test/protocol.test.mjs": {
-    "mtime": 1797601374.2914734,
-    "seen": 1797601482.6289716,
-    "ast_hash": "a86d4be0ad2ab4c0918d7588d6c28a0d",
-    "semantic_hash": "a86d4be0ad2ab4c0918d7588d6c28a0d"
+    "mtime": 1797602094.404269,
+    "seen": 1797602101.127495,
+    "ast_hash": "03199da0b2afa24a57721412e52f9dba",
+    "semantic_hash": "03199da0b2afa24a57721412e52f9dba"
   },
   "test/store.test.mjs": {
-    "mtime": 1797601374.2934577,
-    "seen": 1797601482.6293426,
-    "ast_hash": "86a5d6f65c7249ba4ae67fb08d73b12f",
-    "semantic_hash": "86a5d6f65c7249ba4ae67fb08d73b12f"
+    "mtime": 1797602094.404269,
+    "seen": 1797602101.127521,
+    "ast_hash": "e029d31161bbb91f4844f532363491f4",
+    "semantic_hash": "e029d31161bbb91f4844f532363491f4"
   },
   "test/update-manifest.test.mjs": {
-    "mtime": 1797601374.2934577,
-    "seen": 1797601482.6296084,
-    "ast_hash": "daca6752850b1fa249a6242ccd597609",
-    "semantic_hash": "daca6752850b1fa249a6242ccd597609"
+    "mtime": 1797602094.404269,
+    "seen": 1797602101.1275465,
+    "ast_hash": "a9c97837bc10a788905377e5443c86af",
+    "semantic_hash": "a9c97837bc10a788905377e5443c86af"
+  },
+  "renderer/styles.css": {
+    "mtime": 1797602094.4032967,
+    "seen": 1797602101.1274145,
+    "ast_hash": "bed31f9e0f2901065bcb1d884b849cbc",
+    "semantic_hash": "bed31f9e0f2901065bcb1d884b849cbc",
+    "ast_empty": true
+  },
+  "package-lock.json": {
+    "mtime": 1797602094.402392,
+    "seen": 1797602101.1275725,
+    "ast_hash": "b490a591af5958d20ef4c1155a952ac8",
+    "semantic_hash": "b490a591af5958d20ef4c1155a952ac8"
   }
 }
