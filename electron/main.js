@@ -19,6 +19,7 @@ const { Store } = require('./lib/store');
 const { formatJalali } = require('./lib/jalali');
 const excel = require('./lib/excel');
 const updateManifest = require('./lib/update-manifest');
+const { startLocalBridge } = require('./lib/local-bridge');
 const service = require('./zk/device-service');
 const { ServerClient } = require('./server-client');
 
@@ -51,6 +52,7 @@ let networkOnline = true;
 let smartTimer = null;
 let statusTimer = null;
 let statusPromise = null;
+let localBridge = null;
 const deviceStatuses = new Map();
 const smartWatchers = new Map();
 
@@ -908,6 +910,11 @@ if (!gotLock) {
     registerIpc();
     createTray();
     createWindow();
+    localBridge = startLocalBridge({
+      appVersion: app.getVersion(),
+      getStore: () => store,
+      testDevice: (device) => service.testDevice(device),
+    });
     scheduleAutoSync();
     scheduleStatusPoll();
     setupUpdater();
@@ -934,5 +941,6 @@ if (!gotLock) {
     if (statusTimer) clearInterval(statusTimer);
     stopSmartWatchers();
     stopLiveLog();
+    if (localBridge) { localBridge.close(); localBridge = null; }
   });
 }
